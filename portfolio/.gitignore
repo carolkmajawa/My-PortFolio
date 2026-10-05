@@ -1,23 +1,10 @@
+# Browser "Save page as" exports
+src/assets/index_files/
+
+# Oversized source images (adjust as needed)
+src/assets/Informational Website (1).png
+src/assets/Group 48095609 (1).png
+
+# OS noise
 .DS_Store
-node_modules
-/dist
-
-
-# local env files
-.env.local
-.env.*.local
-
-# Log files
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# Editor directories and files
-.idea
-.vscode
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+Thumbs.db
