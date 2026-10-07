@@ -1,197 +1,220 @@
 <template>
-  <section class="hero" :style="{ backgroundColor: secondaryColor }" ref="heroSection">
-    <div class="background-image"></div>
+  <section class="hero">
+    <div class="hero-text">
+      <div class="top-row">
+        <p class="eyebrow">Frontend Developer</p>
 
-    <div class="floating-languages">
-      <span v-for="(lang, index) in languages" :key="index" class="language">
-        {{ lang }}
-      </span>
+        <div class="cta">
+          <button class="btn primary" @click="$emit('navigate', 3)">
+            View Projects
+          </button>
+          <button class="btn ghost" @click="$emit('navigate', 4)">
+            Get in Touch
+          </button>
+        </div>
+      </div>
+
+      <p class="statement">
+        Astronomy isn’t just about the stars; it's about understanding our
+        place in the universe. Carol is inspired by the power of technology
+        to uncover cosmic mysteries and expand human knowledge. She’s driven
+        to create innovative systems that will turn not only vast celestial
+        data but general industry challenges into opportunities. Through
+        technology, she hopes to bring humanity closer to testable discovery
+        to unlock human understanding.
+      </p>
     </div>
 
-    <div class="content">
-      <h1>I'm <span class="highlight">{{ name }}</span></h1>
-      <h2>A Software Developer Based in Malawi</h2>
-      <button class="btn primary-btn" @mouseover="hover=true" @mouseleave="hover=false" :style="buttonStyle">Hire Me</button>
-      <button class="btn secondary-btn">View Portfolio</button>
+    <div class="hero-photo">
+      <div class="ring"></div>
+      <img :src="photo" alt="Carol Khembo" />
     </div>
   </section>
 </template>
 
 <script>
 export default {
-  name: 'HeroSection',
+  name: "HeroSection",
+  emits: ["navigate"],
   data() {
     return {
-      name: 'Carol Khembo',
-      hover: false,
-      primaryColor: '#AD3C10',
-      secondaryColor: '#F9D9E8',
-      languages: [
-        'JavaScript', 'Python', 'Django', 'Vue.js', 'React', 'Node.js', 'TypeScript', 'TailwindCSS', 'Kotline', 'Next', 'Html', 'CSS', 'C++', 'Node.js', 'SQL', ''
-      ]
-    }
+      // Change the filename below to match your actual photo
+      photo: require("@/assets/headshort.jpg"),
+    };
   },
-  computed: {
-    buttonStyle() {
-      return {
-        backgroundColor: this.hover ? '#e05926' : this.primaryColor,
-        color: 'white',
-        border: 'none',
-        padding: '12px 32px',
-        fontWeight: 'bold',
-        fontSize: '1rem',
-        borderRadius: '8px',
-        cursor: 'pointer',
-        marginRight: '16px',
-        transition: 'background-color 0.3s',
-      }
-    }
-  }
-}
+};
 </script>
 
 <style scoped>
 .hero {
-  position: relative;
-  padding: 3rem 0;
-  text-align: center;
-  overflow: hidden;
-  color: #f0ecebff;
-  height: 100%;
-  height:100vh;
-}
-
-.background-image {
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-image: url('@/assets/index_files/c0761e29d2259d9624a7fe3ef1467d34.0000000.jpg');
-  background-size: cover;
-  background-position: center;
-  opacity: 1.15;
-  z-index: 0;
-
-  height: 100vh;
-  min-height: 600px;
-}
-
-.floating-languages {
-  position: absolute;
-  top: 0; left: 0; width: 100%; height: 100%;
-  pointer-events: none;
-  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 3rem;
+  align-items: center;
+  height: calc(100vh - var(--topbar-h));
+  padding: 2rem 0;
+  text-align: left;
   overflow: hidden;
 }
 
-.language {
-  position: absolute;
-  font-weight: bold;
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+/* eyebrow + buttons on one row */
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  margin: 0 0 1.5rem;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green);
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  margin: 0;
+}
+
+.cta {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+h1 {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 1rem;
+}
+
+.accent { color: var(--green); }
+
+.statement {
+  max-width: 55ch;
   font-size: 1rem;
-  color: #f8f5f4ff;
-  animation-name: floatUp;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-  animation-duration: 5s;
-  opacity: 0;
-  user-select: none;
-}
-
-.language:nth-child(1) {
-  left: 10%; top: 80%;
-  animation-delay: 0s;
-}
-.language:nth-child(2) {
-  left: 25%; top: 75%;
-  animation-delay: 1s;
-}
-.language:nth-child(3) {
-  left: 40%; top: 85%;
-  animation-delay: 2s;
-}
-.language:nth-child(4) {
-  left: 55%; top: 70%;
-  animation-delay: 3s;
-}
-.language:nth-child(5) {
-  left: 70%; top: 80%;
-  animation-delay: 4s;
-}
-.language:nth-child(6) {
-  left: 85%; top: 75%;
-  animation-delay: 1.5s;
-}
-.language:nth-child(7) {
-  left: 20%; top: 35%;
-  animation-delay: 2.5s;
-}
-.language:nth-child(8) {
-  left: 60%; top: 80%;
-  animation-delay: 0.5s;
-}
-.language:nth-child(9) {
-  left: 66%; top: 60%;
-  animation-delay: 0.2s;
-}
-.language:nth-child(10) {
-  left: 90%; top: 40%;
-  animation-delay: 1.2s;
-}
-
-.language:nth-child(11) {
-  left: 5%; top: 10%;
-  animation-delay: 3.2s;
-}
-.language:nth-child(12) {
-  left: 2%; top: 70%;
-  animation-delay: 2.5s;
-}
-
-.language:nth-child(13) {
-  left: 82%; top: 80%;
-  animation-delay: 1.7s;
-}
-
-.language:nth-child(14) {
-  left: 2%; top: 20%;
-  animation-delay: 1.7s;
-}
-.language:nth-child(15) {
-  left: 52%; top: 25%;
-  animation-delay: 3s;
-}
-@keyframes floatUp {
-  0% {
-    transform: translateY(0);
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateY(-50px);
-    opacity: 0.9;
-  }
-}
-
-.content {
-  position: relative;
-  margin-top: 8cm;
-  z-index: 2;
-}
-
-.highlight {
-  color: #ee5d24ff;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0 0 1.75rem;
 }
 
 .btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 1.1rem;
   border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
   cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform .15s, background .2s, color .2s, border-color .2s;
 }
-.secondary-btn {
-  background: #F9D9E8;
-  color: #AD3C10;
-  font-weight: bold;
-  border: 2px solid #AD3C10;
-  padding: 11px 28px;
+
+.btn.primary {
+  background: var(--green);
+  color: #0A0A0A;
 }
-.secondary-btn:hover {
-  background: #e6ced4;
+.btn.primary:hover {
+  background: var(--green-dark);
+  transform: translateY(-1px);
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn.ghost:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+/* ---------- photo with animated ring ---------- */
+.hero-photo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 320px;
+  height: 320px;
+  margin: 0 auto;
+  align-self: center;
+}
+
+.hero-photo img {
+  position: relative;
+  z-index: 1;
+  width: 280px;
+  height: 280px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid var(--black);
+  background: var(--black-soft);
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--green) 90deg,
+    transparent 180deg,
+    var(--green) 270deg,
+    transparent 360deg
+  );
+  animation: spin 6s linear infinite;
+  filter: blur(1px);
+}
+
+.ring::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--black);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring { animation: none; }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 2rem;
+    height: auto;
+    padding: 2rem 0;
+  }
+  .hero-text { align-items: center; }
+  .top-row {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .cta { justify-content: center; }
+  .hero-photo { width: 220px; height: 220px; }
+  .hero-photo img { width: 190px; height: 190px; }
 }
 </style>

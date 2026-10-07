@@ -8,3 +8,6 @@ src/assets/Group 48095609 (1).png
 # OS noise
 .DS_Store
 Thumbs.db
+node_modules/
+uploads/
+.env

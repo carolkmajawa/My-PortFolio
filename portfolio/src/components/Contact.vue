@@ -1,164 +1,142 @@
 <template>
-  <section id="contact" class="contact-section">
-    <h2>-- GET IN TOUCH --</h2>
-    <div class="contact-info">
-      <div>
-        <p>
-          <font-awesome-icon icon="user" />
-          <strong>Name</strong><br />
-          Carol M. Khembo
-        </p>
-        <p>
-          <font-awesome-icon icon="phone" />
-          <strong>Phone number</strong><br />
-          +265 894342866
-        </p>
-        <p>
-          <font-awesome-icon icon="map-marker-alt" />
-          <strong>Location</strong><br />
-          Malawi, Blantyre, Chigumula
-        </p>
-        <p>
-          <font-awesome-icon icon="envelope" />
-          <strong>Email</strong><br />
-          <a href="mailto:khembocarol@gmail.com">khembocarol@gmail.com</a>
-        </p>
-        <p>
-          <font-awesome-icon :icon="['fab', 'linkedin']" />
-          <strong>LinkedIn</strong><br />
-          <a
-            href="https://www.linkedin.com/in/carolkhembo"
-            target="_blank"
-            rel="noopener noreferrer"
-            >carolkhembo</a
-          >
-        </p>
-      </div>
-      <form @submit.prevent="handleSubmit">
-        <input type="text" v-model="form.name" placeholder="Full Name" required />
-        <input type="email" v-model="form.email" placeholder="Email" required />
-        <input type="text" v-model="form.subject" placeholder="Subject" required />
-        <textarea v-model="form.message" placeholder="Message" required></textarea>
-        <button type="submit">Send</button>
-      </form>
+  <section class="contact">
+    <h2 class="section-title"><span>04.</span> Get in Touch</h2>
+
+    <p class="lead">
+      I'm currently open to all roles aligning with my skills and freelance work and willing to learn more skills.
+      Pick whichever way suits you best or head to the
+      <button class="inline-link" @click="goToEmail">Email</button> page to send a note directly.
+    </p>
+
+    <div class="cards">
+      <button class="contact-card" @click="goToEmail">
+        <span class="label">Email</span>
+        <span class="value">khembocarol@gmail.com</span>
+      </button>
+
+      <a
+        class="contact-card"
+        href="https://github.com/carolkmajawa"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="label">GitHub</span>
+        <span class="value">@carolkmajawa</span>
+      </a>
+
+      <a
+        class="contact-card"
+        href="https://www.linkedin.com/in/carolkhembo"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="label">LinkedIn</span>
+        <span class="value">carolkhembo</span>
+      </a>
     </div>
+
+    <footer class="foot">
+      © {{ year }} Carol Khembo. All rights reserved.
+    </footer>
   </section>
 </template>
 
 <script>
 export default {
   name: "ContactSection",
-  data() {
-    return {
-      form: { name: "", email: "", subject: "", message: "" },
-    };
+  computed: {
+    year() {
+      return new Date().getFullYear();
+    },
   },
   methods: {
-    handleSubmit() {
-      alert("Message sent! Thank You.");
-      this.form = { name: "", email: "", subject: "", message: "" };
+    goToEmail() {
+      this.$emit("navigate", "email");
     },
   },
 };
 </script>
 
 <style scoped>
-p > svg,
-p > .fa-icon {
-  margin-right: 8px;
-  color: #ad3c10;
-  vertical-align: middle;
-}
-
-h2 {
-  margin: 1rem auto 2rem;
-  text-align: center;
-  font-weight: 700;
-  color: #ad3c10;
-}
-
-.contact-section {
-  background: #fcf9faff;
-  padding: 2rem 4rem;
-  color: #ad3c10;
-}
-
-.contact-info {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-  justify-content: center;
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-.contact-info > div {
-  max-width: 320px;
-  background: #f9d9e8;
-  flex: 1 1 320px;
-  padding: 2rem 1.5rem;
-  box-shadow: 0px 10px 10px #ad3c10;
-  border-radius: 12px;
-  text-align: left;
-}
-
-form {
+.contact {
   display: flex;
   flex-direction: column;
-  max-width: 320px;
-  gap: 1rem;
-  background: #fcf9faff;
-  flex: 1 1 320px;
-  padding: 2rem 2rem;
-  box-shadow: 0px 10px 10px #b1adabff;
-  border-radius: 12px;
+  height: 100%;
 }
 
-input,
-textarea {
-  padding: 0.6rem;
-  border: 2px solid #ad3c10;
-  border-radius: 6px;
+.lead {
+  max-width: 55ch;
   font-size: 1rem;
-  font-family: inherit;
-  resize: vertical;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0 0 2.5rem;
 }
 
-input:focus,
-textarea:focus {
-  outline-color: #ad3c10;
-  box-shadow: 0px 10px 10px #9c7a69ff;
-}
-
-button {
-  background-color: #ad3c10;
-  color: white;
-  padding: 10px 20px;
-  font-weight: bold;
+/* Inline "Email" button styled like a link */
+.inline-link {
+  background: none;
   border: none;
-  border-radius: 6px;
+  padding: 0;
+  font: inherit;
+  color: var(--green);
   cursor: pointer;
-  box-shadow: 0px 10px 10px #cecccbff;
-  transition: background-color 0.3s ease;
+  text-decoration: none;
+  transition: color .2s, text-decoration .2s;
+}
+.inline-link:hover {
+  color: var(--green-dark);
+  text-decoration: underline;
 }
 
-button:hover {
-  background-color: #6d2d16ff;
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 3rem;
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
-  .contact-section {
-    padding: 1rem 2rem;
-  }
-  .contact-info {
-    gap: 1.5rem;
-  }
-  .contact-info > div,
-  form {
-    flex: 1 1 100%;
-    max-width: 100%;
-    padding: 1.5rem;
-  }
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--black-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+}
+.contact-card:hover {
+  border-color: var(--green);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(34, 197, 94, 0.12);
+  text-decoration: none;
+}
+
+.label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+.value {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.foot {
+  margin-top: auto;
+  font-size: 0.875rem;
+  color: #555;
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
 }
 </style>

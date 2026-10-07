@@ -1,197 +1,602 @@
 <template>
-  <section id="skills" class="skills-section">
-    <h2>-- SKILLS --</h2>
-    <div class="skills-container">
-      <div class="intro-text">
-        <p>
-          As an entry level developer in the tech industry, I have developed a diverse set of creative skills that have been invaluable in my work. Here's a brief overview of my creative abilities and experiences.
-        </p>
-      </div>
-      <div class="skills-list">
-        <div
-          v-for="skill in skills"
-          :key="skill.name"
-          class="skill-bar"
-          @mouseenter="showTooltip(skill.name)"
-          @mouseleave="hideTooltip"
-        >
-          <div class="skill-info">
-            <span>{{ skill.name }}</span>
-            <span>{{ skill.percentage }}%</span>
-          </div>
-          <div
-            class="progress-container"
-            role="progressbar"
-            :aria-valuenow="skill.percentage"
-            aria-valuemin="0"
-            aria-valuemax="100"
-          >
-            <div
-              class="progress-fill"
-              :style="{ width: skill.percentage + '%', backgroundColor: primaryColor }"
-            ></div>
-          </div>
+  <section class="skills">
+    <div class="header">
+      <h2 class="section-title"><span>02.</span> Skills</h2>
+      <button class="add-btn" @click="showCategoryForm = !showCategoryForm">
+        {{ showCategoryForm ? "Cancel" : "+ Add Category" }}
+      </button>
+    </div>
 
-          <!-- Tooltip -->
-          <div
-            v-if="tooltipVisible && tooltipSkill === skill.name"
-            class="tooltip-card"
-          >
-            <p>{{ skillDescriptions[skill.name] }}</p>
-          </div>
+    <!-- Add category form -->
+    <Transition name="expand">
+      <form
+        v-if="showCategoryForm"
+        class="add-category-form"
+        @submit.prevent="addCategory"
+      >
+        <div class="field">
+          <label>Category name</label>
+          <input
+            v-model="newCategory.title"
+            required
+            placeholder="e.g. Databases"
+          />
         </div>
+        <button type="submit" class="save-btn">Save Category</button>
+      </form>
+    </Transition>
+
+    <!-- Category cards -->
+    <div class="columns">
+      <div v-for="(group, gi) in groups" :key="group.title" class="col">
+        <div class="col-head">
+          <h3>{{ group.title }}</h3>
+          <button
+            class="add-skill-btn"
+            @click="openSkillForm(gi)"
+            title="Add skill"
+          >
+            +
+          </button>
+        </div>
+
+        <!-- Inline add-skill form -->
+        <Transition name="expand">
+          <form
+            v-if="skillFormFor === gi"
+            class="add-skill-form"
+            @submit.prevent="addSkill(gi)"
+          >
+            <input
+              v-model="newSkill.name"
+              required
+              placeholder="Skill name"
+            />
+            <textarea
+              v-model="newSkill.description"
+              rows="2"
+              placeholder="Short description"
+            ></textarea>
+            <div class="add-skill-actions">
+              <button type="submit" class="mini-save">Save</button>
+              <button type="button" class="mini-cancel" @click="skillFormFor = null">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </Transition>
+
+        <!-- Scrollable skill list (3 visible) -->
+        <ul class="skill-scroll">
+          <li
+            v-for="skill in group.skills"
+            :key="skill.name"
+            class="skill-item"
+          >
+            <button class="skill-head" @click="openPopup(skill)">
+              <span class="tick"></span>
+              <span class="name">{{ skill.name }}</span>
+              <span class="chev">i</span>
+            </button>
+          </li>
+        </ul>
       </div>
     </div>
+
+    <!-- Floating skill description popup -->
+    <Transition name="fade">
+      <div
+        v-if="popupSkill"
+        class="popup-overlay"
+        @click.self="popupSkill = null"
+      >
+        <div class="popup-card">
+          <h3>{{ popupSkill.name }}</h3>
+          <p>{{ popupSkill.description }}</p>
+          <button class="modal-btn" @click="popupSkill = null">Close</button>
+        </div>
+      </div>
+    </Transition>
   </section>
 </template>
 
 <script>
+const STORAGE_KEY = "carol-skills-data";
+
 export default {
   name: "SkillsSection",
   data() {
     return {
-      primaryColor: "#cf6034ff",
-      tooltipVisible: false,
-      tooltipSkill: "",
-      skills: [
-        { name: "Back-End Development", percentage: 80 },
-        { name: "UX Research", percentage: 90 },
-        { name: "UX/UI Design", percentage: 90 },
-        { name: "Front-End Development", percentage: 80 },
-        { name: "Product Management", percentage: 80 },
+      popupSkill: null,
+      showCategoryForm: false,
+      skillFormFor: null,
+      newCategory: { title: "" },
+      newSkill: { name: "", description: "" },
+      defaultGroups: [
+        {
+          title: "Languages",
+          skills: [
+            {
+              name: "JavaScript",
+              description:
+                "My main language. I work with ES2022 features daily — modules, async/await, destructuring, and array/object methods.",
+            },
+            {
+              name: "HTML5",
+              description:
+                "Semantic markup, accessible forms, and well-structured documents that work with screen readers.",
+            },
+            {
+              name: "CSS3",
+              description:
+                "Flexbox, Grid, custom properties, responsive layouts, transitions and keyframe animations.",
+            },
+          ],
+        },
+        {
+          title: "Frameworks & Libraries",
+          skills: [
+            {
+              name: "Vue 3",
+              description:
+                "Options API and Composition API, single-file components, props/emits, slots, and lifecycle hooks.",
+            },
+            {
+              name: "Vue Router",
+              description:
+                "Multi-page SPAs with route params, navigation guards, and lazy-loaded routes.",
+            },
+            {
+              name: "Pinia",
+              description:
+                "State management with stores, actions, and getters for shared app data.",
+            },
+            {
+              name: "Axios",
+              description:
+                "Consuming REST APIs, handling loading/error states, and managing async data flows.",
+            },
+          ],
+        },
+        {
+          title: "Tools & Workflow",
+          skills: [
+            {
+              name: "Git & GitHub",
+              description:
+                "Branching, merging, pull requests, resolving conflicts, and keeping a clean commit history.",
+            },
+            {
+              name: "VS Code",
+              description:
+                "Daily editor — extensions, debugging, integrated terminal, and source control.",
+            },
+            {
+              name: "Vue CLI / Vite",
+              description:
+                "Scaffolding projects, dev servers with hot-reload, and production builds.",
+            },
+          ],
+        },
+        {
+          title: "Design & UX",
+          skills: [
+            {
+              name: "Responsive Design",
+              description:
+                "Mobile-first layouts that adapt cleanly from 320px phones up to large desktop screens.",
+            },
+            {
+              name: "Accessibility",
+              description:
+                "Keyboard navigation, focus management, ARIA where needed, and colour contrast that passes WCAG AA.",
+            },
+            {
+              name: "Figma",
+              description:
+                "Reading designs, extracting spacing/colour values, and translating mockups into code.",
+            },
+          ],
+        },
       ],
-      skillDescriptions: {
-        "Back-End Development":
-          "Building server-side logic, RESTful APIs, database management, authentication, and integrations to ensure a robust and scalable backend.",
-        "UX Research":
-          "Understanding user needs and behaviors through research techniques to improve user experience.",
-        "UX/UI Design":
-          "Designing user interfaces and user experience flows that are intuitive and engaging.",
-        "Front-End Development":
-          "Implementing visual elements and interactions using React, Vue, or other frameworks.",
-        "Product Management":
-          "Coordination and strategy to build products that meet market and user needs.",
-      },
+      customGroups: [],
     };
   },
+  computed: {
+    groups() {
+      // Merge default and custom, and any skill/category added by the user
+      // goes into customGroups. Custom categories are appended at the end.
+      const merged = JSON.parse(JSON.stringify(this.defaultGroups));
+
+      // apply skill additions/deletions
+      this.customGroups.forEach((cg) => {
+        let target = merged.find((g) => g.title === cg.title);
+        if (!target) {
+          // brand-new category
+          target = { title: cg.title, skills: [] };
+          merged.push(target);
+        }
+        cg.skills.forEach((s) => {
+          if (!target.skills.find((x) => x.name === s.name)) {
+            target.skills.push(s);
+          }
+        });
+      });
+
+      return merged;
+    },
+  },
   methods: {
-    showTooltip(skillName) {
-      this.tooltipSkill = skillName;
-      this.tooltipVisible = true;
+    openPopup(skill) {
+      this.popupSkill = skill;
     },
-    hideTooltip() {
-      this.tooltipVisible = false;
-      this.tooltipSkill = "";
+    openSkillForm(gi) {
+      this.skillFormFor = this.skillFormFor === gi ? null : gi;
+      this.newSkill = { name: "", description: "" };
     },
+    addSkill(gi) {
+      const title = this.groups[gi].title;
+      this.ensureCategory(title);
+      const cat = this.customGroups.find((c) => c.title === title);
+      cat.skills.push({
+        name: this.newSkill.name.trim(),
+        description: this.newSkill.description.trim(),
+      });
+      this.save();
+      this.skillFormFor = null;
+    },
+    addCategory() {
+      const title = this.newCategory.title.trim();
+      if (!title) return;
+      this.ensureCategory(title);
+      this.newCategory.title = "";
+      this.showCategoryForm = false;
+      this.save();
+    },
+    ensureCategory(title) {
+      if (!this.customGroups.find((c) => c.title === title)) {
+        this.customGroups.push({ title, skills: [] });
+      }
+    },
+    save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.customGroups));
+      } catch (e) {
+        // ignore
+      }
+    },
+    load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) this.customGroups = JSON.parse(raw);
+      } catch (e) {
+        this.customGroups = [];
+      }
+    },
+  },
+  mounted() {
+    this.load();
   },
 };
 </script>
 
 <style scoped>
-.skills-section {
-  background: #f5f2f2ff;
-  padding: 2rem 4rem;
-  color: #ad3c10;
-  max-width: 900px;
-  margin: 0 auto 3rem;
-  border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(172, 132, 84, 0.15);
-}
-
-h2 {
-  text-align: center;
-  margin-bottom: 2rem;
-  font-weight: 800;
-  letter-spacing: 2px;
-}
-
-.skills-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6rem;
-  justify-content: center;
-  align-items: flex-start;
-}
-
-.intro-text {
-  flex: 1 1 300px;
-  font-size: 1.1rem;
-  line-height: 1.6;
-  padding: 1rem;
-  background: linear-gradient(135deg, #ad3c10, #f9d9e8, #f27a54);
-  border-radius: 12px;
-  color: white;
-  box-shadow: 0 6px 15px rgba(161, 130, 80, 0.3);
-}
-
-.skills-list {
-  flex: 1 1 400px;
-  min-width: 300px;
-}
-
-.skill-bar {
-  margin-bottom: 1.25rem;
-  width: 100%;
-  position: relative;
-}
-
-.skill-info {
-  display: flex;
-  justify-content: space-between;
-  font-weight: 700;
-  font-size: 1.1rem;
-  margin-bottom: 6px;
-  letter-spacing: 0.03em;
-}
-
-.progress-container {
-  background: #c4c3c3ff;
-  border-radius: 20px;
-  height: 26px;
-  overflow: hidden;
-  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.12);
-}
-
-.progress-fill {
+.skills {
   height: 100%;
-  border-radius: 20px;
-  transition: width 0.6s ease;
-  background-color: var(--primary-color);
-  box-shadow: 0 0 10px var(--primary-color);
+  overflow-y: auto;
+  padding-right: 0.5rem;
 }
 
-:root {
-  --primary-color: #cf6034ff;
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
+.header .section-title { margin: 0; }
 
-/* Tooltip styling */
-.tooltip-card {
-  position: absolute;
-  top: 110%;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: #ad3c10;
-  color: white;
-  padding: 10px 15px;
+/* ---------- buttons ---------- */
+.add-btn {
+  padding: 0.5rem 1rem;
+  background: transparent;
+  color: var(--green);
+  border: 1px solid var(--green);
   border-radius: 8px;
-  width: 250px;
-  font-size: 0.9rem;
+  font-family: inherit;
+  font-size: 0.82rem;
   font-weight: 600;
-  box-shadow: 0 8px 20px rgba(161, 130, 80, 0.25);
-  z-index: 10;
-  pointer-events: none;
-  user-select: none;
-  animation: fadeInTooltip 0.3s ease;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.add-btn:hover {
+  background: var(--green);
+  color: #0A0A0A;
 }
 
-@keyframes fadeInTooltip {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+.save-btn {
+  align-self: flex-start;
+  padding: 0.55rem 1.2rem;
+  background: var(--green);
+  color: #0A0A0A;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.save-btn:hover { background: var(--green-dark); }
+
+/* ---------- add category form ---------- */
+.add-category-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: var(--black-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.field { display: flex; flex-direction: column; gap: 0.35rem; }
+.field label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--green);
+}
+.field input {
+  padding: 0.6rem 0.85rem;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+.field input:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+}
+
+/* ---------- cards grid ---------- */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.col {
+  background: #161616;
+  border: 1px solid #2a2a2a;
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  transition: border-color .2s, background .2s;
+}
+.col:hover {
+  border-color: rgba(34, 197, 94, 0.4);
+  background: #1a1a1a;
+}
+
+.col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.col h3 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green);
+  margin: 0;
+}
+
+.add-skill-btn {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--green);
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.add-skill-btn:hover {
+  background: var(--green);
+  color: #0A0A0A;
+}
+
+/* ---------- inline add skill form ---------- */
+.add-skill-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  padding: 0.75rem;
+  background: #0f0f0f;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+}
+.add-skill-form input,
+.add-skill-form textarea {
+  padding: 0.5rem 0.75rem;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  resize: vertical;
+}
+.add-skill-form input:focus,
+.add-skill-form textarea:focus {
+  outline: none;
+  border-color: var(--green);
+}
+
+.add-skill-actions { display: flex; gap: 0.5rem; }
+.mini-save,
+.mini-cancel {
+  padding: 0.35rem 0.8rem;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mini-save {
+  background: var(--green);
+  color: #0A0A0A;
+  border: none;
+}
+.mini-save:hover { background: var(--green-dark); }
+.mini-cancel {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.mini-cancel:hover { color: var(--text); border-color: var(--text); }
+
+/* ---------- scrollable skill list ---------- */
+.skill-scroll {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: calc(3 * 44px);  /* 3 items × item height */
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a2a transparent;
+}
+.skill-scroll::-webkit-scrollbar { width: 6px; }
+.skill-scroll::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 3px;
+}
+.skill-scroll::-webkit-scrollbar-track { background: transparent; }
+
+.skill-item {
+  border-bottom: 1px solid var(--border);
+}
+.skill-item:last-child { border-bottom: none; }
+
+.skill-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  transition: color .2s;
+}
+.skill-head:hover { color: var(--green); }
+
+.name { flex: 1; }
+
+.tick {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+}
+
+.chev {
+  font-size: 0.75rem;
+  font-style: italic;
+  font-weight: 700;
+  color: var(--green);
+  width: 1rem;
+  text-align: center;
+  opacity: 0.7;
+}
+
+/* ---------- popup ---------- */
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 1.5rem;
+}
+.popup-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--black-soft);
+  border: 1px solid var(--green);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: 0 20px 60px rgba(34, 197, 94, 0.25);
+}
+.popup-card h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--green);
+}
+.popup-card p {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+.modal-btn {
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--green);
+  color: #0A0A0A;
+  border: none;
+}
+.modal-btn:hover { background: var(--green-dark); }
+
+/* ---------- transitions ---------- */
+.expand-enter-active,
+.expand-leave-active {
+  transition: opacity .25s ease, transform .25s ease;
+}
+.expand-enter-from,
+.expand-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.fade-enter-active,
+.fade-leave-active { transition: opacity .2s ease; }
+.fade-enter-from,
+.fade-leave-to { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .expand-enter-active,
+  .expand-leave-active,
+  .fade-enter-active,
+  .fade-leave-active { transition: none; }
 }
 </style>

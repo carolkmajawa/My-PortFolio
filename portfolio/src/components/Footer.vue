@@ -12,7 +12,7 @@ export default {
 
 <style scoped>
 .footer {
-  background: #AD3C10;
+  background: #032105;
   color: #fff;
   padding: 1rem;
   text-align: center;
