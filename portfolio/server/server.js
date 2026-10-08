@@ -38,15 +38,11 @@ const upload = multer({
   },
 });
 
-// ---------- helper ----------
 function cvPublicUrl(req) {
-  const base = `${req.protocol}://${req.get("host")}`;
+  const base = `https://${req.get("host")}`;
   return `${base}/uploads/cv.pdf`;
 }
 
-// ---------- routes ----------
-
-// Public: where's the CV?
 app.get("/cv", (req, res) => {
   const dest = path.join(UPLOAD_DIR, "cv.pdf");
   const exists = fs.existsSync(dest);
